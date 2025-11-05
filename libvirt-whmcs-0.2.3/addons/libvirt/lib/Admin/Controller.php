@@ -156,13 +156,14 @@ EOF;
 
         // Fetch all enabled libvirt nodes
         $nodes = Server::whereType('libvirt')
-            ->select('id', 'name', 'ipaddress', 'username', 'disabled')
+            ->select('id', 'name', 'ipaddress', 'username', 'port', 'disabled')
             ->whereDisabled(false)
             ->get();
 
         $result = "";
         foreach ($nodes as $node) {
-            $libvirt = new Libvirt($node->username, $node->ipaddress);
+            $nodePort = !empty($node->port) ? $node->port : 22;
+            $libvirt = new Libvirt($node->username, $node->ipaddress, $nodePort);
 
             $result .= "Fetched " . $libvirt->fetchAndStoreDomains() . " Domains from Node $node->ipaddress<br>";
 

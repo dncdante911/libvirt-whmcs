@@ -25,8 +25,8 @@ function libvirt_MetaData()
         'DisplayName' => 'Libvirt',
         'APIVersion' => '1.1', // Use API Version 1.1
         'RequiresServer' => true, // Set true if module requires a server to work
-        'DefaultNonSSLPort' => '1111', // Default Non-SSL Connection Port
-        'DefaultSSLPort' => '1112', // Default SSL Connection Port
+        'DefaultNonSSLPort' => '22', // Default SSH Port
+        'DefaultSSLPort' => '22', // Default SSH Port (typically same for SSH)
         'ServiceSingleSignOnLabel' => 'Login to Panel as User',
         'AdminSingleSignOnLabel' => 'Login to Panel as Admin',
     );
@@ -58,7 +58,13 @@ function libvirt_MetaData()
 function libvirt_ConfigOptions()
 {
     return [
-        
+        'sshport' => [
+            'FriendlyName' => 'SSH Port',
+            'Type' => 'text',
+            'Size' => '10',
+            'Default' => '22',
+            'Description' => 'SSH port for connecting to Libvirt server (default: 22)',
+        ],
     ];
 }
 
@@ -135,14 +141,14 @@ function libvirt_SuspendAccount(array $params)
             'Suspend Reason' => $params['suspendreason'],
         ];
 
-        // module, action, input, response, result, replace        
+        // module, action, input, response, result, replace
         logModuleCall("libvirt", "suspend_account_start", $input, '', '', '');
         // Call the service's suspend function, using the values provided by
         // WHMCS in `$params`.
         $resources = new Resources($params['serviceid']);
 
-        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress());
-        
+        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress(), $resources->nodePort());
+
         $result = $libvirt->suspend($resources->name());
 
         $input = $result["command"];
@@ -188,8 +194,8 @@ function libvirt_UnsuspendAccount(array $params)
     try {
         $resources = new Resources($params['serviceid']);
 
-        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress());
-        
+        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress(), $resources->nodePort());
+
         $libvirt->resume($resources->name());
     } catch (Exception $e) {
         // Record the error in WHMCS's module log.
@@ -351,11 +357,12 @@ function libvirt_ChangePackage(array $params)
  * @return array
  */
 function libvirt_TestConnection(array $params)
-{        
+{
     try {
-        // Call the service's connection test function.       
-        $api = new Libvirt($params['serverusername'], $params['serverip']);
-        
+        // Call the service's connection test function.
+        $sshPort = !empty($params['serverport']) ? $params['serverport'] : 22;
+        $api = new Libvirt($params['serverusername'], $params['serverip'], $sshPort);
+
         if ($api->testConnection()) {
             $success = true;
             $errorMsg = '';
@@ -497,11 +504,11 @@ function libvirt_buttonOneFunction(array $params)
  */
 function libvirt_reboot(array $params)
 {
-    try {        
+    try {
         $resources = new Resources($params['serviceid']);
 
-        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress());
-        
+        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress(), $resources->nodePort());
+
         $libvirt->reboot($resources->name(), 'acpi');
     } catch (Exception $e) {
         // Record the error in WHMCS's module log.
@@ -521,11 +528,11 @@ function libvirt_reboot(array $params)
 
 function libvirt_reset(array $params)
 {
-    try {        
+    try {
         $resources = new Resources($params['serviceid']);
 
-        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress());
-        
+        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress(), $resources->nodePort());
+
         $libvirt->reset($resources->name());
     } catch (Exception $e) {        
         logModuleCall(
@@ -544,11 +551,11 @@ function libvirt_reset(array $params)
 
 function libvirt_shutdown(array $params)
 {
-    try {        
+    try {
         $resources = new Resources($params['serviceid']);
 
-        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress());
-        
+        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress(), $resources->nodePort());
+
         $libvirt->shutdown($resources->name());
     } catch (Exception $e) {
         // Record the error in WHMCS's module log.
@@ -568,11 +575,11 @@ function libvirt_shutdown(array $params)
 
 function libvirt_start(array $params)
 {
-    try {        
+    try {
         $resources = new Resources($params['serviceid']);
 
-        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress());
-        
+        $libvirt = new Libvirt($resources->nodeUsername(), $resources->nodeIpAddress(), $resources->nodePort());
+
         $libvirt->start($resources->name());
     } catch (Exception $e) {
         // Record the error in WHMCS's module log.

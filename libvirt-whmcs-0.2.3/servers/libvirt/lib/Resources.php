@@ -8,7 +8,7 @@ use WHMCS\Database\Capsule;
  * Provides ability to get domain information such as name, vCPUs, UUID, etc.
  */
 class Resources
-{    
+{
     private $resource;
 
     public function __construct($serviceId) {
@@ -16,16 +16,17 @@ class Resources
             ->select(
                 'domain_id',
                 'mod_libvirt_domains.name',
-                'node_ip_address',                                
+                'node_ip_address',
                 'tblservers.username',
+                'tblservers.port',
                 'state',
-                'ram',                
+                'ram',
                 'vcpus',
                 'uuid'
             )
             ->where('whmcs_service_id', $serviceId)
             ->join('tblhosting', 'mod_libvirt_domains.whmcs_service_id', '=', 'tblhosting.id')
-            ->join('tblservers', 'tblhosting.server', '=', 'tblservers.id')            
+            ->join('tblservers', 'tblhosting.server', '=', 'tblservers.id')
             ->first();
             // die(print_r($this->resource,1));
     }
@@ -45,7 +46,11 @@ class Resources
     public function nodeUsername() {
         return $this->resource->username;
     }
-                
+
+    public function nodePort() {
+        return !empty($this->resource->port) ? $this->resource->port : 22;
+    }
+
     public function powerState() {
         return ucfirst($this->resource->power_state);
     }

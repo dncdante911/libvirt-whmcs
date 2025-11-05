@@ -47,8 +47,20 @@ An open source module to interface with a libvirt system using the WHMCS hosting
 * Copies all the files under /whmcs_installation/modules/
 * First activate the module. This will create the database tables required by the module
 * Then add Libvirt servers using WHMCS Systems Settings -> Server
-* You only have have to specify the user and IP address since you've already added a key
+* You only have have to specify the user, IP address, and optionally the SSH port (defaults to 22)
 * Go back to the module and press the 'Refresh Domains' button
+
+### Configuration
+
+When adding a Libvirt server in WHMCS (Setup > Products/Services > Servers > Add New Server):
+
+1. **Server Name**: Give your server a descriptive name
+2. **Hostname/IP**: Enter the IP address of your Libvirt server (e.g., 192.168.0.4)
+3. **Username**: Enter the SSH username for connecting to the Libvirt server
+4. **Port**: Enter the SSH port number (e.g., 225 for custom port, or leave as 22 for default)
+5. Leave password blank if using SSH key authentication
+
+The module will automatically use the configured port for all SSH connections to the Libvirt server.
 
 ## Updating
 

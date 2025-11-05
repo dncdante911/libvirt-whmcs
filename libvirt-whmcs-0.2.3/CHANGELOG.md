@@ -2,6 +2,23 @@
 
 All notable changes to `whmcs-libvirt` will be documented in this file.
 
+## 0.3.0 - 2025-11-05
+
+### Added
+- Custom SSH port support for Libvirt connections
+- SSH port configuration option in server settings (default: 22)
+- Port parameter support in all Libvirt operations (start, stop, reboot, reset, suspend, resume)
+- Port information in Resources class for proper port retrieval from server settings
+
+### Changed
+- Updated Libvirt class constructor to accept optional port parameter
+- Updated all Libvirt instantiations throughout the codebase to support custom ports
+- Improved SSH connection handling with custom port support
+- Enhanced WHMCS compatibility for newer versions
+
+### Fixed
+- SSH connections now properly use the configured port instead of always using port 22
+
 ## 0.2.3 - 2022-05-14
 
 Added

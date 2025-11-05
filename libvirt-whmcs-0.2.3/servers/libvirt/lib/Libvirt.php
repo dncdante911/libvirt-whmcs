@@ -27,11 +27,14 @@ class Libvirt
 
     private $login;
 
-    private $ssh = "ssh -o 'StrictHostKeyChecking no' -o 'PreferredAuthentications publickey' -o 'IdentitiesOnly yes'";    
+    private $ssh = "ssh -o 'StrictHostKeyChecking no' -o 'PreferredAuthentications publickey' -o 'IdentitiesOnly yes'";
 
-    public function __construct($username, $ipAddress)
+    private $sshPort = 22;
+
+    public function __construct($username, $ipAddress, $port = 22)
     {
         $this->ipAddress = $ipAddress;
+        $this->sshPort = $port ?: 22;
 
         if (!$username) {
             throw new Exception("Constructing libvirt, username is empty");
@@ -42,6 +45,11 @@ class Libvirt
         }
 
         $this->login = $username . '@' . $ipAddress;
+
+        // Add port to SSH command if not default
+        if ($this->sshPort != 22) {
+            $this->ssh .= " -p {$this->sshPort}";
+        }
     }
     
     /**
@@ -149,12 +157,13 @@ class Libvirt
 
     /**
      * Test basic connectivity using SSH
-     * 
+     *
      * This will work if the key has been added
      */
     public function testConnection()
     {
-        exec('ssh -o "StrictHostKeyChecking no" -o "PreferredAuthentications publickey" -o "IdentitiesOnly yes" ' . $this->login . ' echo -e', $out, $ret);
+        $portOption = ($this->sshPort != 22) ? " -p {$this->sshPort}" : "";
+        exec('ssh -o "StrictHostKeyChecking no" -o "PreferredAuthentications publickey" -o "IdentitiesOnly yes"' . $portOption . ' ' . $this->login . ' echo -e', $out, $ret);
 
         if ($ret != 255) {
             return true;
